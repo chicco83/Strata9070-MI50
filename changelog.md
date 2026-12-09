@@ -1,4 +1,14 @@
-# changelog.md — versione 0.2.2-mi50.53 (2026-11-27 15:45)
+# changelog.md — versione 0.2.2-mi50.54 (2026-12-09 02:20)
+
+## 0.2.2-mi50.54 — 2026-12-09 02:20
+- **PR 1 (#7228) ribasata su upstream `v0.2.29` e di nuovo compilabile per gfx906; prove su GPU ferme perché la MI50 non è rilevata da Windows. Niente pubblicato su GitHub.**
+  - **Stato upstream (2026-12-09).** Il maintainer ha chiuso #7220 (GUI) e #7309 (prefill) l'8/12 per conflitti con `main`: non è un rifiuto, si riaprono con rebase, validazione aggiornata e commento `/reopen`. #7228 e #7304 aperte, senza conflitti né review nuove.
+  - **Ramo locale `pr1-v0229`** (worktree `C:\src\m4`, non pushato): `pr1-maint` ribasato senza conflitti + commit `4846dfbe7`. Prima: su `v0.2.29` la build gfx906 falliva. Dopo: lo script `engine/scripts/build_hip_gfx906_windows.ps1` finisce con exit 0 e produce `strata.exe`.
+  - **Tre rotture introdotte da upstream e relative correzioni.** (1) `kv_fp8.hpp` (incluso per primo da `qsa.cu`): su HIP 5.7 `__forceinline__` e `uint8_t` non dichiarati → include di `hip_runtime.h` e `stdint.h` solo con `HIP_VERSION_MAJOR < 6`. (2) Mancavano in `strata_hip.h` `cudaErrorInvalidValue`, `cudaDevAttrIntegrated`, `cudaMemset2DAsync`. (3) Link: `verify.cpp` e `session.cpp` chiamavano i percorsi «deferred GDN» e «grouped append» (kernel non compilati da HIP) con guardia solo `!STRATA_USE_HIP` → aggiunto `&& !STRATA_HIP_GFX906`.
+  - **MI50 non rilevata.** `Get-PnpDevice` la dà `CM_PROB_PHANTOM` (RX 9070 XT OK, driver 32.0.32029.2010, ultimo avvio 2026-12-07 21:00). I test di parità danno `no ROCm-capable device is detected`: non sono fallimenti del codice e vanno rifatti. ⏳ ricontrollare scheda (alimentazione, slot, driver) e riavviare.
+  - **Modello assente.** `Qwen3.8-Flash-Next` IQ3_S ha solo il `.part` da 25 GB; mancano il pack `iq3_s` e `strata-iq3_s.json` dell'app (quindi anche l'attivazione della MI50 del 2026-11-27 non c'è più). Le 6 prove di generazione con/senza `-fno-hip-new-launch-api` erano fallite per questo (shard mancante), non per un errore dello script.
+  - **Ancora aperte verso il maintainer:** crash del launch API (R5) e generazione sulla MI50 (R6), entrambe richiedono la scheda; rifiuto di plugin con ABI diversa (R8).
+  - **Rollback:** solo rami locali; `git -C C:\src\m4 reset --hard 04a39fe7b` toglie la correzione, i rami pubblicati sono invariati.
 
 ## 0.2.2-mi50.53 — 2026-11-27 15:45
 - **Le evoluzioni MI50 del fork sono proposte upstream in tre PR a pila più la GUI; PR 1, 2 e 3 aperte, nessuna ha ancora commenti né review.** Prima: era aperta solo la PR della GUI (#7220) e la #7228 (PR 1); il plugin e il prefill erano solo nel fork. Ora: tutte le parti sono su Niko1221/Strata, nell'ordine concordato dal maintainer nell'issue #7221 («una cosa per PR»: 1 build Windows gfx906, 2 plugin ABI e helper tier, 3 percorso di lettura del prompt, con numeri RX 9070 XT + MI50).
